@@ -1,0 +1,84 @@
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background: linear-gradient(135deg, #1e1b4b 0%, #2b1055 100%);">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'portal' %}">
+            <span class="p-2 rounded-3 bg-white text-dark d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 36px; height: 36px;">
+                <i class="bi bi-printer-fill fs-5" style="color: #4f46e5;"></i>
+            </span>
+            <span>
+                {{ shop_settings.shop_name|default:"Smart Xerox Center" }}
+                <span class="badge bg-indigo-500 text-white rounded-pill ms-1 small" style="background-color: #6366f1; font-size: 10px;">Ahmedabad</span>
+            </span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                <li class="nav-item">
+                    <a class="nav-link text-white fw-medium d-flex align-items-center gap-1" href="{% url 'portal' %}">
+                        <i class="bi bi-cloud-upload"></i> Print Portal
+                    </a>
+                </li>
+                {% if user.is_authenticated and user.profile.is_staff_member %}
+                <li class="nav-item">
+                    <a class="nav-link text-white fw-medium d-flex align-items-center gap-1" href="{% url 'dashboard:index' %}">
+                        <i class="bi bi-speedometer2"></i> Admin Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white fw-medium d-flex align-items-center gap-1" href="{% url 'dashboard:print_queue' %}">
+                        <i class="bi bi-printer"></i> Print Queue
+                    </a>
+                </li>
+                {% endif %}
+                {% if user.is_authenticated and not user.profile.is_staff_member %}
+                <li class="nav-item">
+                    <a class="nav-link text-white fw-medium d-flex align-items-center gap-1" href="{% url 'customers:dashboard' %}">
+                        <i class="bi bi-receipt"></i> My Orders
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Theme Toggle Button -->
+                <button type="button" class="btn btn-outline-light rounded-circle sxc-theme-toggle" id="themeToggleBtnNavbar" title="Toggle Light / Dark Mode" style="width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-moon-stars-fill" id="themeIconNavbar"></i>
+                </button>
+
+                {% if user.is_authenticated %}
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center gap-2 rounded-pill px-3 py-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle fs-5"></i>
+                            <span>{{ user.first_name|default:user.username }}</span>
+                            <span class="badge bg-light text-dark ms-1" style="font-size: 11px;">
+                                {{ user.profile.get_role_display|default:"User" }}
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                            <li><h6 class="dropdown-header">Signed in as <b>{{ user.username }}</b></h6></li>
+                            {% if user.profile.is_staff_member %}
+                                <li><a class="dropdown-item" href="{% url 'dashboard:index' %}"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</a></li>
+                                <li><a class="dropdown-item" href="{% url 'dashboard:settings' %}"><i class="bi bi-gear me-2"></i>Shop Settings</a></li>
+                            {% else %}
+                                <li><a class="dropdown-item" href="{% url 'customers:dashboard' %}"><i class="bi bi-folder2-open me-2"></i>My Print Orders</a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>Profile Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-light rounded-pill px-3">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Staff Login
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-brand rounded-pill px-3">
+                        Sign Up
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

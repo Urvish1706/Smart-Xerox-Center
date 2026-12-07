@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}My Print Orders - {{ shop_settings.shop_name }}{% endblock %}
+
+{% block content %}
+<div class="row g-4 py-4">
+    <!-- Profile & Stats Banner -->
+    <div class="col-12">
+        <div class="card card-modern border-0 shadow-sm p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 rounded-circle text-white d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); width: 60px; height: 60px;">
+                        <i class="bi bi-person-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0 text-dark">{{ user.first_name|default:user.username }}</h4>
+                        <div class="text-secondary small">Customer Account | {{ user.email }}</div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <div class="text-center px-3 py-2 rounded-3 bg-light border">
+                        <div class="small text-secondary fw-semibold">Total Orders</div>
+                        <div class="fs-4 fw-bold text-dark">{{ total_orders_count }}</div>
+                    </div>
+                    <div class="text-center px-3 py-2 rounded-3 bg-light border">
+                        <div class="small text-secondary fw-semibold">Total Spent</div>
+                        <div class="fs-4 fw-bold text-primary">₹{{ total_spent }}</div>
+                    </div>
+                    <a href="{% url 'portal' %}" class="btn btn-brand d-flex align-items-center gap-2 rounded-pill px-4">
+                        <i class="bi bi-cloud-arrow-up fs-5"></i>
+                        <span>Upload New Document</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Orders -->
+    <div class="col-12">
+        <div class="card card-modern border-0 shadow-sm p-4">
+            <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-dark">
+                <i class="bi bi-hourglass-split text-warning"></i> Active Print Orders
+            </h5>
+
+            {% if active_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Specifications</th>
+                                <th>Copies</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in active_orders %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'customers:track_order' order_token=order.order_token %}" class="fw-bold text-decoration-none">
+                                            {{ order.order_id }}
+                                        </a>
+                                    </td>
+                                    <td class="small text-muted">{{ order.created_at|date:"d M Y, h:i A" }}</td>
+                                    <td class="small">
+                                        {{ order.paper_size.name }} • {{ order.get_color_mode_display }} • {{ order.get_print_side_display }}
+                                    </td>
+                                    <td>{{ order.copies }}</td>
+                                    <td class="fw-bold">₹{{ order.total_price }}</td>
+                                    <td>
+                                        {% if order.payment_status == 'PAID' %}
+                                            <span class="badge bg-success bg-opacity-10 text-success">Paid</span>
+                                        {% else %}
+                                            <span class="badge bg-warning bg-opacity-10 text-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-status 
+                                            {% if order.status == 'READY' %}badge-ready
+                                            {% elif order.status == 'PRINTING' %}badge-printing
+                                            {% elif order.status == 'QUEUED' %}badge-queued
+                                            {% else %}badge-pending{% endif %}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'customers:track_order' order_token=order.order_token %}" class="btn btn-outline-primary" title="Track Order">
+                                                <i class="bi bi-geo-alt"></i> Track
+                                            </a>
+                                            <a href="{% url 'customers:download_invoice' order_token=order.order_token %}" class="btn btn-outline-secondary" title="Invoice" target="_blank">
+                                                <i class="bi bi-file-earmark-pdf"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                    No active printing orders right now.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Completed History -->
+    {% if completed_orders %}
+    <div class="col-12">
+        <div class="card card-modern border-0 shadow-sm p-4">
+            <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-dark">
+                <i class="bi bi-check-circle-fill text-success"></i> Order History
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-secondary small fw-bold">Order ID</th>
+                            <th class="text-secondary small fw-bold">Date</th>
+                            <th class="text-secondary small fw-bold">Total Amount</th>
+                            <th class="text-secondary small fw-bold">Delivered At</th>
+                            <th class="text-end text-secondary small fw-bold">Invoice</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in completed_orders %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'customers:track_order' order_token=order.order_token %}" class="fw-bold text-primary text-decoration-none">
+                                        {{ order.order_id }}
+                                    </a>
+                                </td>
+                                <td class="small text-muted">{{ order.created_at|date:"d M Y" }}</td>
+                                <td class="fw-bold text-dark">₹{{ order.total_price }}</td>
+                                <td class="small text-muted">{{ order.delivered_at|date:"d M Y, h:i A"|default:"Delivered" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'customers:download_invoice' order_token=order.order_token %}" class="btn btn-sm btn-outline-secondary" target="_blank">
+                                        <i class="bi bi-download me-1"></i> Invoice
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

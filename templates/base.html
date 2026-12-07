@@ -1,0 +1,375 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ shop_settings.shop_name|default:"Smart Xerox Center" }}{% endblock %}</title>
+    
+    <!-- Instant Theme Loader (Defaults to Light Mode, supports seamless toggle) -->
+    <script>
+        (function() {
+            try {
+                let savedTheme = localStorage.getItem('sxc_theme');
+                if (!savedTheme) {
+                    savedTheme = 'light';
+                    localStorage.setItem('sxc_theme', 'light');
+                }
+                document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-bs-theme', 'light');
+            }
+        })();
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom CSS (with cache-buster query) -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=20261125_02">
+
+    <!-- Comprehensive In-page Theme Engine (guarantees perfect Dark & Light contrast without cache issues) -->
+    <style id="sxc-theme-styles">
+        /* ===================================================
+           LIGHT THEME (Clean, Crisp, Modern)
+           =================================================== */
+        html[data-bs-theme="light"],
+        html:not([data-bs-theme="dark"]) {
+            --sxc-bg-body: #f8fafc;
+            --sxc-card-bg: #ffffff;
+            --sxc-card-border: #e2e8f0;
+            --sxc-text-main: #0f172a;
+            --sxc-text-muted: #64748b;
+            --sxc-table-th-bg: #f1f5f9;
+            --sxc-table-td-bg: #ffffff;
+            --sxc-table-hover: #f8fafc;
+            --sxc-input-bg: #ffffff;
+            --sxc-input-border: #cbd5e1;
+            --sxc-input-text: #0f172a;
+        }
+
+        html[data-bs-theme="light"] body,
+        html:not([data-bs-theme="dark"]) body {
+            background-color: var(--sxc-bg-body) !important;
+            color: var(--sxc-text-main) !important;
+        }
+
+        html[data-bs-theme="light"] .card,
+        html[data-bs-theme="light"] .card-modern,
+        html[data-bs-theme="light"] .card-stat,
+        html:not([data-bs-theme="dark"]) .card,
+        html:not([data-bs-theme="dark"]) .card-modern,
+        html:not([data-bs-theme="dark"]) .card-stat {
+            background-color: var(--sxc-card-bg) !important;
+            border: 1px solid var(--sxc-card-border) !important;
+            color: var(--sxc-text-main) !important;
+        }
+
+        html[data-bs-theme="light"] .text-dark,
+        html:not([data-bs-theme="dark"]) .text-dark {
+            color: var(--sxc-text-main) !important;
+        }
+
+        html[data-bs-theme="light"] .table,
+        html:not([data-bs-theme="dark"]) .table {
+            color: var(--sxc-text-main) !important;
+            --bs-table-bg: transparent;
+        }
+
+        html[data-bs-theme="light"] .table thead,
+        html[data-bs-theme="light"] .table-light,
+        html[data-bs-theme="light"] .table thead th,
+        html:not([data-bs-theme="dark"]) .table thead,
+        html:not([data-bs-theme="dark"]) .table-light,
+        html:not([data-bs-theme="dark"]) .table thead th {
+            background-color: var(--sxc-table-th-bg) !important;
+            color: #475569 !important;
+            border-bottom: 2px solid var(--sxc-card-border) !important;
+        }
+
+        html[data-bs-theme="light"] .table tbody tr,
+        html:not([data-bs-theme="dark"]) .table tbody tr {
+            background-color: var(--sxc-table-td-bg) !important;
+            color: var(--sxc-text-main) !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
+
+        html[data-bs-theme="light"] .table-hover tbody tr:hover > *,
+        html:not([data-bs-theme="dark"]) .table-hover tbody tr:hover > * {
+            background-color: var(--sxc-table-hover) !important;
+            color: var(--sxc-text-main) !important;
+        }
+
+        /* ===================================================
+           DARK THEME (Deep Navy-Black, Rich Contrast, Gorgeous)
+           =================================================== */
+        html[data-bs-theme="dark"] {
+            --sxc-bg-body: #0b0f19;
+            --sxc-card-bg: #131b2e;
+            --sxc-card-border: #1e293b;
+            --sxc-text-main: #f8fafc;
+            --sxc-text-muted: #94a3b8;
+            --sxc-table-th-bg: #0d1424;
+            --sxc-table-td-bg: #131b2e;
+            --sxc-table-hover: #1c273e;
+            --sxc-input-bg: #0d1424;
+            --sxc-input-border: #243048;
+            --sxc-input-text: #f8fafc;
+        }
+
+        html[data-bs-theme="dark"] body {
+            background-color: var(--sxc-bg-body) !important;
+            color: var(--sxc-text-main) !important;
+        }
+
+        html[data-bs-theme="dark"] .card,
+        html[data-bs-theme="dark"] .card-modern,
+        html[data-bs-theme="dark"] .card-stat,
+        html[data-bs-theme="dark"] .dropdown-menu,
+        html[data-bs-theme="dark"] .modal-content {
+            background-color: var(--sxc-card-bg) !important;
+            border: 1px solid var(--sxc-card-border) !important;
+            color: var(--sxc-text-main) !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+        }
+
+        html[data-bs-theme="dark"] .bg-white {
+            background-color: var(--sxc-card-bg) !important;
+            color: var(--sxc-text-main) !important;
+        }
+
+        html[data-bs-theme="dark"] .bg-light {
+            background-color: #1a2438 !important;
+            border-color: var(--sxc-card-border) !important;
+            color: var(--sxc-text-muted) !important;
+        }
+
+        html[data-bs-theme="dark"] .text-dark,
+        html[data-bs-theme="dark"] h1,
+        html[data-bs-theme="dark"] h2,
+        html[data-bs-theme="dark"] h3,
+        html[data-bs-theme="dark"] h4,
+        html[data-bs-theme="dark"] h5,
+        html[data-bs-theme="dark"] h6 {
+            color: #ffffff !important;
+        }
+
+        html[data-bs-theme="dark"] .text-muted,
+        html[data-bs-theme="dark"] .text-secondary {
+            color: var(--sxc-text-muted) !important;
+        }
+
+        html[data-bs-theme="dark"] .border,
+        html[data-bs-theme="dark"] .border-top,
+        html[data-bs-theme="dark"] .border-bottom,
+        html[data-bs-theme="dark"] .border-start,
+        html[data-bs-theme="dark"] .border-end {
+            border-color: var(--sxc-card-border) !important;
+        }
+
+        /* Dark Mode Tables */
+        html[data-bs-theme="dark"] .table {
+            color: var(--sxc-text-main) !important;
+            --bs-table-bg: transparent !important;
+            border-color: var(--sxc-card-border) !important;
+        }
+
+        html[data-bs-theme="dark"] .table thead,
+        html[data-bs-theme="dark"] .table-light,
+        html[data-bs-theme="dark"] .table thead th {
+            background-color: var(--sxc-table-th-bg) !important;
+            color: var(--sxc-text-muted) !important;
+            border-bottom: 2px solid var(--sxc-card-border) !important;
+        }
+
+        html[data-bs-theme="dark"] .table tbody tr,
+        html[data-bs-theme="dark"] .table tbody td {
+            background-color: var(--sxc-table-td-bg) !important;
+            color: var(--sxc-text-main) !important;
+            border-bottom: 1px solid var(--sxc-card-border) !important;
+        }
+
+        html[data-bs-theme="dark"] .table-hover tbody tr:hover,
+        html[data-bs-theme="dark"] .table-hover tbody tr:hover > * {
+            background-color: var(--sxc-table-hover) !important;
+            color: #ffffff !important;
+        }
+
+        /* Dark Mode Form Inputs */
+        html[data-bs-theme="dark"] .form-control,
+        html[data-bs-theme="dark"] .form-select,
+        html[data-bs-theme="dark"] .input-group-text {
+            background-color: var(--sxc-input-bg) !important;
+            border-color: var(--sxc-input-border) !important;
+            color: var(--sxc-input-text) !important;
+        }
+
+        html[data-bs-theme="dark"] .form-control:focus,
+        html[data-bs-theme="dark"] .form-select:focus {
+            background-color: #141f36 !important;
+            border-color: #6366f1 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+        }
+
+        /* Dark Mode Upload Dropzone */
+        html[data-bs-theme="dark"] .upload-dropzone {
+            background-color: var(--sxc-input-bg) !important;
+            border-color: var(--sxc-input-border) !important;
+            color: var(--sxc-text-muted) !important;
+        }
+
+        html[data-bs-theme="dark"] .upload-dropzone:hover,
+        html[data-bs-theme="dark"] .upload-dropzone.dragover {
+            background-color: #16223a !important;
+            border-color: #6366f1 !important;
+        }
+
+        /* Dark Mode Sticky Price Widget */
+        html[data-bs-theme="dark"] .price-breakdown-card {
+            background: linear-gradient(180deg, #131b2e 0%, #0d1424 100%) !important;
+            border-color: var(--sxc-card-border) !important;
+        }
+
+        html[data-bs-theme="dark"] .price-big-total {
+            color: #a5b4fc !important;
+        }
+
+        /* Dark Mode Stepper */
+        html[data-bs-theme="dark"] .timeline-icon {
+            background-color: var(--sxc-card-bg) !important;
+            border-color: #334155 !important;
+            color: var(--sxc-text-muted) !important;
+        }
+
+        /* Dark Mode Footer */
+        html[data-bs-theme="dark"] footer.bg-white {
+            background-color: var(--sxc-bg-body) !important;
+            border-color: var(--sxc-card-border) !important;
+            color: var(--sxc-text-muted) !important;
+        }
+
+        html[data-bs-theme="dark"] footer strong {
+            color: #e2e8f0 !important;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    {% block layout %}
+        {% include 'components/navbar.html' %}
+        
+        <main class="py-4">
+            <div class="container">
+                <!-- Flash Messages -->
+                {% if messages %}
+                    <div class="row justify-content-center mb-3">
+                        <div class="col-12 col-lg-10">
+                            {% for message in messages %}
+                                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% if message.tags == 'success' %}
+                                            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                        {% elif message.tags == 'error' %}
+                                            <i class="bi bi-exclamation-octagon-fill text-danger fs-5"></i>
+                                        {% else %}
+                                            <i class="bi bi-info-circle-fill text-primary fs-5"></i>
+                                        {% endif %}
+                                        <div>{{ message }}</div>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    {% endblock %}
+
+    <!-- Footer -->
+    <footer class="mt-auto py-3 bg-white border-top text-center text-muted small">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <strong>{{ shop_settings.shop_name|default:"Smart Xerox Center" }}</strong> — {{ shop_settings.address_line }}, {{ shop_settings.city }}, {{ shop_settings.state }}
+                </div>
+                <div>
+                    Owner: <strong>{{ shop_settings.owner_name }}</strong> | Phone: {{ shop_settings.shop_phone }}
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js 4.4 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Dark Mode Theme Controller -->
+    <script>
+        (function() {
+            function updateThemeUI(theme) {
+                const isDark = theme === 'dark';
+                // Navbar toggle
+                const navIcon = document.getElementById('themeIconNavbar');
+                if (navIcon) {
+                    navIcon.className = isDark ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars-fill text-white';
+                }
+                // Sidebar toggle
+                const sideIcon = document.getElementById('themeIconSidebar');
+                const sideText = document.getElementById('themeTextSidebar');
+                if (sideIcon) {
+                    sideIcon.className = isDark ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars-fill text-white';
+                }
+                if (sideText) {
+                    sideText.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+                }
+                // Navbar button tooltip
+                const navBtn = document.getElementById('themeToggleBtnNavbar');
+                if (navBtn) {
+                    navBtn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+                }
+            }
+
+            function toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+                const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-bs-theme', nextTheme);
+                try {
+                    localStorage.setItem('sxc_theme_v2', nextTheme);
+                    localStorage.setItem('sxc_theme', nextTheme);
+                } catch(e) {}
+                updateThemeUI(nextTheme);
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const activeTheme = localStorage.getItem('sxc_theme') || 
+                                    document.documentElement.getAttribute('data-bs-theme') || 
+                                    'light';
+                document.documentElement.setAttribute('data-bs-theme', activeTheme);
+                updateThemeUI(activeTheme);
+
+                document.querySelectorAll('.sxc-theme-toggle').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        toggleTheme();
+                    });
+                });
+            });
+        })();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout & Payment - {{ order.order_id }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-lg-8">
+        <!-- Order Header Summary -->
+        <div class="card card-modern border-0 shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-3 py-1 rounded-pill mb-1">
+                        Order #{{ order.order_id }}
+                    </span>
+                    <h3 class="fw-bold mb-0">Select Payment Method</h3>
+                </div>
+                <div class="text-end">
+                    <span class="small text-muted d-block">Amount Payable</span>
+                    <span class="fs-2 fw-bold" style="color: #2b1055;">₹{{ order.total_price }}</span>
+                </div>
+            </div>
+
+            <div class="row g-2 mt-2 pt-2 border-top small text-muted">
+                <div class="col-6 col-md-3"><b>Customer:</b> {{ order.customer.full_name|default:"Guest" }}</div>
+                <div class="col-6 col-md-3"><b>Paper:</b> {{ order.paper_size.name }} ({{ order.get_color_mode_display }})</div>
+                <div class="col-6 col-md-3"><b>Sides:</b> {{ order.get_print_side_display }} ({{ order.total_sides_printed }} sides)</div>
+                <div class="col-6 col-md-3"><b>Copies:</b> {{ order.copies }}</div>
+            </div>
+        </div>
+
+        <!-- Payment Options Accordion / Tabs -->
+        <div class="card card-modern border-0 shadow-sm p-4 mb-4">
+            <ul class="nav nav-pills nav-fill mb-4 p-1 rounded-3 bg-light" id="paymentTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-bold py-2" id="razorpay-tab" data-bs-toggle="tab" data-bs-target="#razorpayTab" type="button" role="tab">
+                        <i class="bi bi-credit-card-2-front me-1"></i> Razorpay Online
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2" id="upi-tab" data-bs-toggle="tab" data-bs-target="#upiTab" type="button" role="tab">
+                        <i class="bi bi-qr-code me-1"></i> Shop UPI QR
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2" id="cash-tab" data-bs-toggle="tab" data-bs-target="#cashTab" type="button" role="tab">
+                        <i class="bi bi-cash-stack me-1"></i> Cash at Shop
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="paymentTabContent">
+                <!-- 1. Razorpay Tab -->
+                <div class="tab-pane fade show active text-center py-3" id="razorpayTab" role="tabpanel">
+                    <div class="mb-3">
+                        <i class="bi bi-shield-check text-primary" style="font-size: 48px;"></i>
+                        <h5 class="fw-bold mt-2">Pay Securely via Razorpay</h5>
+                        <p class="text-muted small">Supports Google Pay, PhonePe, Paytm, Debit/Credit Cards & Net Banking</p>
+                    </div>
+
+                    <div class="d-inline-block p-3 rounded-3 bg-light border mb-4 text-start small">
+                        <div><b>Gateway Order ID:</b> <code>{{ rp_data.order_id }}</code></div>
+                        <div><b>Total Amount:</b> <strong>₹{{ order.total_price }}</strong></div>
+                        {% if is_demo_gateway %}
+                            <div class="text-warning mt-1"><i class="bi bi-info-circle me-1"></i> Running in Test / Simulation Mode</div>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <button type="button" class="btn btn-brand btn-lg px-5 py-3 fw-bold shadow-sm" id="payRazorpayBtn">
+                            <i class="bi bi-lock-fill me-2"></i> Pay ₹{{ order.total_price }} with Razorpay
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Shop UPI QR Tab -->
+                <div class="tab-pane fade text-center py-3" id="upiTab" role="tabpanel">
+                    <div class="row align-items-center justify-content-center">
+                        <div class="col-12 col-md-5 mb-3 mb-md-0">
+                            <!-- Direct QR API render of the UPI intent string -->
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ upi_intent_url|urlencode }}" 
+                                 alt="Shop UPI QR" 
+                                 class="img-fluid border rounded-3 p-2 shadow-sm bg-white" 
+                                 style="max-width: 180px;">
+                            <div class="mt-2 small fw-bold text-dark">{{ shop_settings.upi_name }}</div>
+                            <div class="text-muted small"><code>{{ shop_settings.upi_id }}</code></div>
+                        </div>
+
+                        <div class="col-12 col-md-7 text-start">
+                            <h6 class="fw-bold mb-2">How to pay with Shop UPI:</h6>
+                            <ol class="small text-muted ps-3 mb-3">
+                                <li>Scan this QR using Google Pay, PhonePe, or Paytm.</li>
+                                <li>Transfer exactly <strong>₹{{ order.total_price }}</strong>.</li>
+                                <li>Enter the 12-digit UPI Ref / UTR number below.</li>
+                            </ol>
+
+                            <form method="post" action="{% url 'payments:submit_upi' order_token=order.order_token %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-muted">12-Digit UPI Transaction ID (UTR)</label>
+                                    <input type="text" name="utr_number" class="form-control" placeholder="e.g. 432109876543" required maxlength="50">
+                                </div>
+                                <button type="submit" class="btn btn-success fw-bold w-100 py-2">
+                                    <i class="bi bi-check2-circle me-1"></i> Submit Payment Reference
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Cash at Shop Tab -->
+                <div class="tab-pane fade text-center py-4" id="cashTab" role="tabpanel">
+                    <i class="bi bi-shop-window text-warning" style="font-size: 48px;"></i>
+                    <h5 class="fw-bold mt-2">Pay Cash at Shop Counter</h5>
+                    <p class="text-muted small mx-auto" style="max-width: 440px;">
+                        Your print job will be queued. You can pay <strong>₹{{ order.total_price }}</strong> in cash directly to Urvish Patel when collecting your printed documents.
+                    </p>
+
+                    <form method="post" action="{% url 'payments:select_cash' order_token=order.order_token %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-dark btn-lg px-4 py-2 fw-bold">
+                            <i class="bi bi-cash me-2"></i> Confirm Pay on Collection
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Development Quick Test Simulator Box -->
+        <div class="card border-warning border-opacity-50 bg-warning bg-opacity-10 p-3 rounded-3 text-center">
+            <div class="small fw-bold text-dark d-flex align-items-center justify-content-center gap-1 mb-1">
+                <i class="bi bi-lightning-charge-fill text-warning"></i> Developer / Demo Mode Payment Simulator
+            </div>
+            <p class="small text-muted mb-2">Simulate an instant verified online payment without making real network transactions:</p>
+            <div>
+                <a href="{% url 'payments:simulate_test' order_token=order.order_token %}" class="btn btn-warning btn-sm fw-bold px-3 py-1 rounded-pill">
+                    ⚡ Instant Simulate Test Payment (₹{{ order.total_price }})
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Razorpay Checkout Library -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const payBtn = document.getElementById('payRazorpayBtn');
+    if (!payBtn) return;
+
+    payBtn.addEventListener('click', function () {
+        const isDemo = {{ is_demo_gateway|yesno:"true,false" }};
+
+        if (isDemo) {
+            // Local simulation test verification
+            verifyPaymentOnServer({
+                order_token: '{{ order.order_token }}',
+                razorpay_order_id: '{{ rp_data.order_id }}',
+                razorpay_payment_id: 'pay_demo_' + Math.random().toString(36).substring(2, 12),
+                razorpay_signature: 'test_signature'
+            });
+            return;
+        }
+
+        // Real Razorpay Checkout modal
+        const options = {
+            "key": "{{ RAZORPAY_KEY_ID }}",
+            "amount": "{{ rp_data.amount }}",
+            "currency": "INR",
+            "name": "{{ shop_settings.shop_name }}",
+            "description": "Printing Order {{ order.order_id }}",
+            "order_id": "{{ rp_data.order_id }}",
+            "handler": function (response) {
+                verifyPaymentOnServer({
+                    order_token: '{{ order.order_token }}',
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                });
+            },
+            "prefill": {
+                "name": "{{ order.customer.full_name|default:'' }}",
+                "email": "{{ order.customer.email|default:'' }}",
+                "contact": "{{ order.customer.phone|default:'' }}"
+            },
+            "theme": {
+                "color": "#4f46e5"
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function (response) {
+            alert("Payment Failed: " + response.error.description);
+        });
+        rzp.open();
+    });
+
+    function verifyPaymentOnServer(paymentData) {
+        payBtn.disabled = true;
+        payBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Verifying payment...';
+
+        const csrfToken = '{{ csrf_token }}';
+
+        fetch('/payments/verify-razorpay/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify(paymentData)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = data.redirect_url;
+            } else {
+                alert("Verification failed: " + data.error);
+                payBtn.disabled = false;
+                payBtn.innerHTML = '<i class="bi bi-lock-fill me-2"></i> Retry Payment';
+            }
+        })
+        .catch(err => {
+            console.error('Payment error:', err);
+            alert("Network error while verifying payment.");
+            payBtn.disabled = false;
+        });
+    }
+});
+</script>
+{% endblock %}

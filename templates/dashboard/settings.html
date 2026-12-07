@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop Settings - {{ shop_settings.shop_name }}{% endblock %}
+
+{% block layout %}
+    {% include 'components/sidebar.html' %}
+
+    <div class="admin-content">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h3 class="fw-bold mb-0">Shop Settings</h3>
+                <small class="text-muted">Configure shop profile, payment credentials, and system automation</small>
+            </div>
+            <div>
+                <button type="submit" form="settingsForm" class="btn btn-brand btn-sm rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-save me-1"></i> Save Settings
+                </button>
+            </div>
+        </div>
+
+        <form method="post" id="settingsForm">
+            {% csrf_token %}
+
+            <div class="row g-4">
+                <!-- General Shop Profile -->
+                <div class="col-12 col-lg-6">
+                    <div class="card card-modern border-0 p-4 h-100 shadow-sm">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-shop text-primary"></i> General Information
+                        </h5>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Shop Name *</label>
+                            <input type="text" name="shop_name" class="form-control" value="{{ settings.shop_name }}" required>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">Owner Name *</label>
+                                <input type="text" name="owner_name" class="form-control" value="{{ settings.owner_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">Contact Phone *</label>
+                                <input type="text" name="shop_phone" class="form-control" value="{{ settings.shop_phone }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">Email</label>
+                                <input type="email" name="shop_email" class="form-control" value="{{ settings.shop_email }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">GST Number</label>
+                                <input type="text" name="gst_number" class="form-control" value="{{ settings.gst_number }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Shop Address</label>
+                            <input type="text" name="address_line" class="form-control" value="{{ settings.address_line }}">
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold text-muted">City</label>
+                                <input type="text" name="city" class="form-control" value="{{ settings.city }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold text-muted">State</label>
+                                <input type="text" name="state" class="form-control" value="{{ settings.state }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold text-muted">Pincode</label>
+                                <input type="text" name="pincode" class="form-control" value="{{ settings.pincode }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Business Hours</label>
+                            <input type="text" name="business_hours" class="form-control" value="{{ settings.business_hours }}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment & Technical Configuration -->
+                <div class="col-12 col-lg-6">
+                    <div class="card card-modern border-0 p-4 h-100 shadow-sm">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-wallet2 text-primary"></i> Payment & System Settings
+                        </h5>
+
+                        <!-- Public URL (encoded in QR code) -->
+                        <div class="mb-3 p-3 bg-light rounded-3 border">
+                            <label class="form-label small fw-bold text-dark mb-1">
+                                <i class="bi bi-qr-code text-primary me-1"></i> Public Shop Base URL (for QR Code)
+                            </label>
+                            <input type="url" name="public_shop_url" class="form-control" value="{{ settings.public_shop_url }}" required>
+                            <small class="text-muted" style="font-size: 11px;">
+                                Point to your production domain or ngrok tunnel (e.g. <code>https://smartxerox.in</code>) so customer mobiles can reach the portal after scanning the QR standee.
+                            </small>
+                        </div>
+
+                        <!-- UPI Settings -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">Shop UPI ID</label>
+                                <input type="text" name="upi_id" class="form-control" value="{{ settings.upi_id }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">UPI Payee Name</label>
+                                <input type="text" name="upi_name" class="form-control" value="{{ settings.upi_name }}">
+                            </div>
+                        </div>
+
+                        <!-- Razorpay API Credentials -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">Razorpay Key ID</label>
+                                <input type="text" name="razorpay_key_id" class="form-control font-monospace" value="{{ settings.razorpay_key_id }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">Razorpay Key Secret</label>
+                                <input type="password" name="razorpay_key_secret" class="form-control font-monospace" value="{{ settings.razorpay_key_secret }}">
+                            </div>
+                        </div>
+
+                        <!-- Automation & Taxes -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">GST / Tax Percentage (%)</label>
+                            <div class="input-group">
+                                <input type="number" step="0.5" min="0" max="28" name="tax_percentage" class="form-control" value="{{ settings.tax_percentage }}">
+                                <span class="input-group-text">%</span>
+                            </div>
+                            <small class="text-muted" style="font-size: 11px;">Set 0.00 for inclusive pricing, or 5.00/18.00 for GST addition</small>
+                        </div>
+
+                        <div class="form-check form-switch p-3 bg-light rounded-3 border mb-3">
+                            <input class="form-check-input ms-0 me-3" type="checkbox" name="enable_auto_print" id="id_enable_auto_print" {% if settings.enable_auto_print %}checked{% endif %}>
+                            <label class="form-check-label fw-semibold small" for="id_enable_auto_print">
+                                Automatic Spooler Printing
+                                <div class="text-muted fw-normal" style="font-size: 11px;">
+                                    When checked, paid orders automatically push to the local print queue and local print agent without waiting for manual staff approval.
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="p-3 bg-light rounded-3 border small mb-3">
+                            <div class="fw-bold mb-1">Local Print Agent Token:</div>
+                            <code class="text-break">{{ settings.print_agent_api_token }}</code>
+                            <div class="text-muted mt-1" style="font-size: 11px;">
+                                Run on shop PC: <code>python printing/print_agent.py --token {{ settings.print_agent_api_token }}</code>
+                            </div>
+                        </div>
+
+                        <!-- Document Privacy & Auto Cleanup -->
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <h6 class="fw-bold mb-0 text-dark">
+                                    <i class="bi bi-shield-lock-fill text-success me-1"></i> Customer Privacy & Auto Cleanup
+                                </h6>
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">GDPR / Privacy</span>
+                            </div>
+                            <p class="text-muted small mb-3" style="font-size: 11px;">
+                                Automatically purges customer documents & thumbnails once orders are delivered or cancelled to protect customer privacy and manage local disk space.
+                            </p>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" name="enable_auto_cleanup" id="id_enable_auto_cleanup" {% if settings.enable_auto_cleanup %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold small" for="id_enable_auto_cleanup">
+                                    Enable Auto File Cleanup
+                                </label>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-muted">File Retention Window (Days)</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="number" min="1" max="30" name="file_retention_days" class="form-control" value="{{ settings.file_retention_days }}">
+                                    <span class="input-group-text">days after delivery</span>
+                                </div>
+                                <small class="text-muted" style="font-size: 11px;">Files older than this after order completion will be permanently deleted.</small>
+                            </div>
+
+                            <div class="bg-white p-2 rounded-2 border mb-3 small">
+                                <div class="d-flex justify-content-between py-1 border-bottom">
+                                    <span class="text-muted">Total Order Files:</span>
+                                    <span class="fw-bold">{{ cleanup_stats.total_files }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1 border-bottom">
+                                    <span class="text-muted">Active Files:</span>
+                                    <span class="fw-bold text-primary">{{ cleanup_stats.active_files }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1 border-bottom">
+                                    <span class="text-muted">Purged for Privacy:</span>
+                                    <span class="fw-bold text-muted">{{ cleanup_stats.purged_files }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1">
+                                    <span class="text-muted">Eligible for Purge:</span>
+                                    <span class="badge bg-warning text-dark">{{ cleanup_stats.pending_purge }} pending</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Manual Purge Action Card -->
+        <div class="card card-modern border-0 p-4 mt-4 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h6 class="fw-bold mb-1 text-danger">
+                        <i class="bi bi-trash3-fill me-1"></i> Manual Document Privacy Purge
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Immediately delete expired document files and thumbnails for delivered and cancelled orders beyond the {{ settings.file_retention_days }}-day retention window. Order metadata and receipts remain saved.
+                    </p>
+                </div>
+                <form method="post" action="{% url 'dashboard:cleanup_files' %}" onsubmit="return confirm('Are you sure you want to permanently delete all expired customer files past {{ settings.file_retention_days }} days?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-4">
+                        <i class="bi bi-shield-x me-1"></i> Purge Expired Files Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

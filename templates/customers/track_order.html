@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Order #{{ order.order_id }} - {{ shop_settings.shop_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-lg-9">
+        <!-- Main Tracking Card -->
+        <div class="card card-modern border-0 shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-3 py-1 rounded-pill mb-1">
+                        Order #{{ order.order_id }}
+                    </span>
+                    <h3 class="fw-bold mb-0">Live Printing Status</h3>
+                    <small class="text-muted">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge badge-status 
+                        {% if order.status == 'READY' %}badge-ready fs-6
+                        {% elif order.status == 'DELIVERED' %}badge-delivered fs-6
+                        {% elif order.status == 'PRINTING' %}badge-printing fs-6
+                        {% elif order.status == 'QUEUED' %}badge-queued fs-6
+                        {% elif order.status == 'PAID' %}badge-paid fs-6
+                        {% else %}badge-pending fs-6{% endif %}" id="orderStatusBadge">
+                        {{ order.get_status_display }}
+                    </span>
+                    <div class="mt-2">
+                        <a href="{% url 'customers:download_invoice' order_token=order.order_token %}" class="btn btn-outline-primary btn-sm rounded-pill px-3" target="_blank">
+                            <i class="bi bi-file-earmark-pdf-fill me-1 text-danger"></i> Download Invoice (PDF)
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ready for collection celebration banner -->
+            <div class="alert alert-success d-flex align-items-center gap-3 p-3 rounded-3 shadow-sm mb-4 {% if order.status != 'READY' %}d-none{% endif %}" id="readyAlertBox">
+                <i class="bi bi-patch-check-fill text-success fs-1"></i>
+                <div>
+                    <h5 class="fw-bold mb-1">Your Printed Documents are Ready!</h5>
+                    <p class="mb-0 small text-muted">
+                        Please visit <b>{{ shop_settings.shop_name }}</b> at {{ shop_settings.address_line }}, {{ shop_settings.city }} to collect your printout.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Stepper Timeline -->
+            <div class="timeline-stepper" id="stepperContainer">
+                {% for step in steps %}
+                    <div class="timeline-step {% if forloop.counter0 < current_step %}completed{% elif forloop.counter0 == current_step %}active{% endif %}" id="step_{{ forloop.counter0 }}">
+                        <div class="timeline-icon">
+                            <i class="bi {{ step.icon }}"></i>
+                        </div>
+                        <div class="timeline-label">{{ step.name }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Order Specs & Files Breakdown -->
+        <div class="row g-4">
+            <div class="col-12 col-md-7">
+                <div class="card card-modern border-0 shadow-sm p-4 h-100">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-file-text text-primary"></i> Document & Specifications
+                    </h5>
+
+                    <!-- Uploaded files -->
+                    <div class="mb-3">
+                        {% for f in order.files.all %}
+                            <div class="p-3 rounded-3 bg-light border d-flex align-items-center justify-content-between mb-2">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="p-2 rounded bg-white shadow-sm text-primary">
+                                        <i class="bi bi-file-earmark-pdf fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-truncate" style="max-width: 260px;">{{ f.original_name }}</div>
+                                        <small class="text-muted">{{ f.detected_pages }} page(s) | {{ f.file_type }}</small>
+                                    </div>
+                                </div>
+                                {% if f.is_purged %}
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 small">
+                                        <i class="bi bi-shield-check me-1"></i> Purged for Privacy
+                                    </span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row g-2 small text-muted">
+                        <div class="col-6"><b>Paper Size:</b> {{ order.paper_size.name }}</div>
+                        <div class="col-6"><b>Colour Mode:</b> {{ order.get_color_mode_display }}</div>
+                        <div class="col-6"><b>Print Sides:</b> {{ order.get_print_side_display }}</div>
+                        <div class="col-6"><b>Copies:</b> {{ order.copies }}</div>
+                        <div class="col-6"><b>Total Printed Sides:</b> {{ order.total_sides_printed }}</div>
+                        <div class="col-6"><b>Physical Sheets:</b> {{ order.sheets_used }}</div>
+                        <div class="col-6"><b>Binding:</b> {{ order.get_binding_display }}</div>
+                        <div class="col-6"><b>Lamination:</b> {{ order.lamination|yesno:"Yes,No" }}</div>
+                        <div class="col-6"><b>Urgent Processing:</b> {{ order.is_urgent|yesno:"Yes,No" }}</div>
+                        <div class="col-6"><b>Payment Method:</b> {{ order.payments.first.get_payment_method_display|default:"Online" }}</div>
+                    </div>
+
+                    {% if order.special_instructions %}
+                    <div class="p-2 rounded bg-light border mt-3 small">
+                        <b>Special Instructions:</b> {{ order.special_instructions }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Shop Counter & Help Info -->
+            <div class="col-12 col-md-5">
+                <div class="card card-modern border-0 shadow-sm p-4 h-100">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-shop text-primary"></i> Pickup Location
+                    </h5>
+                    
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-1">{{ shop_settings.shop_name }}</h6>
+                        <p class="text-muted small mb-1">
+                            {{ shop_settings.address_line }},<br>
+                            {{ shop_settings.city }}, {{ shop_settings.state }} - {{ shop_settings.pincode }}
+                        </p>
+                        <div class="small">
+                            <b>Contact:</b> <a href="tel:{{ shop_settings.shop_phone }}" class="text-primary text-decoration-none">{{ shop_settings.shop_phone }}</a>
+                        </div>
+                        <div class="small text-muted mt-1">
+                            <b>Hours:</b> {{ shop_settings.business_hours }}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'portal' %}" class="btn btn-outline-primary py-2 rounded-pill fw-semibold">
+                            <i class="bi bi-plus-circle me-1"></i> Print Another Document
+                        </a>
+                        {% if order.payment_status != 'PAID' %}
+                        <a href="{% url 'payments:checkout' order_token=order.order_token %}" class="btn btn-brand py-2 rounded-pill fw-semibold">
+                            <i class="bi bi-credit-card me-1"></i> Complete Payment (₹{{ order.total_price }})
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-poll order status every 5 seconds
+document.addEventListener('DOMContentLoaded', function () {
+    const orderToken = '{{ order.order_token }}';
+    const statusBadge = document.getElementById('orderStatusBadge');
+    const readyBox = document.getElementById('readyAlertBox');
+
+    setInterval(function () {
+        fetch(`/customer/api/order-status/${orderToken}/`)
+            .then(res => res.json())
+            .then(data => {
+                if (statusBadge) statusBadge.textContent = data.status_display;
+
+                // Update timeline stepper
+                const currentStep = data.current_step;
+                for (let i = 0; i < 5; i++) {
+                    const stepEl = document.getElementById(`step_${i}`);
+                    if (stepEl) {
+                        stepEl.classList.remove('active', 'completed');
+                        if (i < currentStep) {
+                            stepEl.classList.add('completed');
+                        } else if (i === currentStep) {
+                            stepEl.classList.add('active');
+                        }
+                    }
+                }
+
+                if (data.is_ready && readyBox) {
+                    readyBox.classList.remove('d-none');
+                }
+            })
+            .catch(err => console.log('Polling check:', err));
+    }, 5000);
+});
+</script>
+{% endblock %}

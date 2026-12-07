@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Printers - {{ shop_settings.shop_name }}{% endblock %}
+
+{% block layout %}
+    {% include 'components/sidebar.html' %}
+
+    <div class="admin-content">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h3 class="fw-bold mb-0">Printer Management</h3>
+                <small class="text-muted">Register, manage, and remove Windows print spoolers & USB printers</small>
+            </div>
+            <div>
+                <button type="button" class="btn btn-brand btn-sm rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#addPrinterModal">
+                    <i class="bi bi-plus-lg me-1"></i> Register New Printer
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for printer in printers %}
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="card card-modern border-0 p-4 h-100 shadow-sm d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="p-3 rounded-circle bg-light text-primary">
+                                <i class="bi bi-printer fs-3"></i>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge {% if printer.status == 'ONLINE' %}bg-success{% elif printer.status == 'PRINTING' %}bg-primary{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1">
+                                    {{ printer.get_status_display }}
+                                </span>
+                                {% if printer.is_default %}
+                                    <div class="badge bg-warning text-dark mt-1 d-block">
+                                        <i class="bi bi-star-fill me-1"></i> Default Printer
+                                    </div>
+                                {% else %}
+                                    <form method="post" class="mt-1 d-block">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="set_default">
+                                        <input type="hidden" name="printer_id" value="{{ printer.id }}">
+                                        <button type="submit" class="btn btn-sm btn-link p-0 text-muted small text-decoration-none" title="Set as default shop printer">
+                                            <i class="bi bi-star"></i> Set as Default
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-1">{{ printer.name }}</h5>
+                        <p class="text-muted small mb-2">{{ printer.model_name|default:"Universal Print Driver" }}</p>
+
+                        <div class="p-3 bg-light rounded-3 small mb-3 border">
+                            <div class="d-flex justify-content-between py-1">
+                                <span class="text-muted">Connection:</span>
+                                <b>{{ printer.get_connection_type_display }}</b>
+                            </div>
+                            <div class="d-flex justify-content-between py-1">
+                                <span class="text-muted">Spooler Name:</span>
+                                <code>{{ printer.spooler_name|default:printer.name }}</code>
+                            </div>
+                            <div class="d-flex justify-content-between py-1">
+                                <span class="text-muted">Supported Paper:</span>
+                                <span>
+                                    {% for s in printer.supported_sizes.all %}
+                                        <span class="badge bg-secondary" style="font-size: 10px;">{{ s.name }}</span>
+                                    {% empty %}All Sizes{% endfor %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto pt-3 border-top d-flex gap-2">
+                            <!-- Send Test Print Form -->
+                            <form method="post" class="flex-fill">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="test_print">
+                                <input type="hidden" name="printer_id" value="{{ printer.id }}">
+                                <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="bi bi-send-fill me-1"></i> Test Print
+                                </button>
+                            </form>
+
+                            <!-- Remove / Delete Printer Form -->
+                            <form method="post" onsubmit="return confirm('Are you sure you want to remove printer \'{{ printer.name|escapejs }}\'?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="printer_id" value="{{ printer.id }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove Printer">
+                                    <i class="bi bi-trash3"></i> Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="card card-modern border-0 p-5 text-center text-muted">
+                        <i class="bi bi-printer fs-1 text-secondary mb-2 d-block"></i>
+                        <h5>No Active Printers Found</h5>
+                        <p class="small text-muted mb-3">Add your first shop printer to enable automatic print queuing.</p>
+                        <div>
+                            <button type="button" class="btn btn-brand btn-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addPrinterModal">
+                                <i class="bi bi-plus-lg me-1"></i> Register Printer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Modal to Add / Register Printer -->
+    <div class="modal fade" id="addPrinterModal" tabindex="-1" aria-labelledby="addPrinterModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 shadow">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="addPrinterModalLabel">
+                            <i class="bi bi-printer me-2 text-primary"></i>Register New Shop Printer
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Printer Display Name *</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. HP LaserJet Pro Counter 1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Hardware Model</label>
+                            <input type="text" name="model_name" class="form-control" placeholder="e.g. HP LaserJet Pro M404dn">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Connection Type</label>
+                            <select name="connection_type" class="form-select">
+                                <option value="SPOOLER">Windows Spooler (Local / USB)</option>
+                                <option value="NETWORK">Network / IP Printer</option>
+                                <option value="CUPS">CUPS Printer (Linux / Mac)</option>
+                                <option value="MOCK">Virtual / Mock Demo Printer</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Exact Windows Spooler Name</label>
+                            <input type="text" name="spooler_name" class="form-control" placeholder="Name as seen in Windows 'Printers & scanners'">
+                            <small class="text-muted" style="font-size: 11px;">Leave blank to use Display Name as spooler name</small>
+                        </div>
+
+                        <!-- Paper sizes checkboxes -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Supported Paper Sizes</label>
+                            <div class="d-flex flex-wrap gap-3 p-2 bg-light rounded-2 border">
+                                {% for s in paper_sizes %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="paper_sizes" value="{{ s.id }}" id="size_{{ s.id }}" checked>
+                                        <label class="form-check-label small fw-medium" for="size_{{ s.id }}">{{ s.name }}</label>
+                                    </div>
+                                {% empty %}
+                                    <span class="small text-muted">A4, A3, Legal</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" name="is_default" id="id_is_default" checked>
+                            <label class="form-check-label small fw-semibold" for="id_is_default">Set as Shop Default Printer</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-brand">Save & Register Printer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

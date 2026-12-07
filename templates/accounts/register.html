@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account - {{ shop_settings.shop_name|default:"Smart Xerox Center" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-12 col-md-9 col-lg-6">
+        <div class="card card-modern border-0 shadow-lg p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="p-3 rounded-circle bg-light d-inline-flex align-items-center justify-content-center shadow-sm mb-3" style="width: 64px; height: 64px;">
+                    <i class="bi bi-person-plus-fill fs-2" style="color: #4f46e5;"></i>
+                </div>
+                <h3 class="fw-bold brand-gradient mb-1">Create Customer Account</h3>
+                <p class="text-muted small">Register to track all your print orders, view invoices & enjoy repeat orders</p>
+            </div>
+
+            <form method="post" action="{% url 'accounts:register' %}">
+                {% csrf_token %}
+                
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-muted">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-muted">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-muted">Username</label>
+                    {{ form.username }}
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-muted">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-muted">Mobile Number</label>
+                        {{ form.phone }}
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-muted">Password</label>
+                        {{ form.password }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small text-muted">Confirm Password</label>
+                        {{ form.confirm_password }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-brand w-100 py-3 mb-3 fw-bold">
+                    <i class="bi bi-check2-circle me-2"></i> Register Account
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <span class="text-muted small">Already have an account?</span>
+                <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none ms-1">Sign In</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shop QR Code Standee - {{ shop_settings.shop_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .print-standee, .print-standee * {
+        visibility: visible;
+    }
+    .print-standee {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block layout %}
+    {% include 'components/sidebar.html' %}
+
+    <div class="admin-content">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2 no-print">
+            <div>
+                <h3 class="fw-bold mb-0">Shop QR Code Standee</h3>
+                <small class="text-muted">Place this printed QR code at the Xerox counter for customer walk-in scanning</small>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-brand btn-sm rounded-pill px-4" onclick="window.print();">
+                    <i class="bi bi-printer-fill me-1"></i> Print Standee (A4)
+                </button>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-xl-6">
+                <!-- Printable Standee Display Card -->
+                <div class="card print-standee border-0 shadow-lg text-center p-5 rounded-4 bg-white" style="border: 2px solid #2b1055 !important;">
+                    <!-- Shop Brand -->
+                    <div class="mb-3">
+                        <div class="p-3 rounded-circle text-white d-inline-flex align-items-center justify-content-center shadow-sm mb-2" style="background: linear-gradient(135deg, #2b1055, #4f46e5); width: 68px; height: 68px;">
+                            <i class="bi bi-printer-fill fs-2"></i>
+                        </div>
+                        <h2 class="fw-bold brand-gradient mb-0">{{ shop_settings.shop_name }}</h2>
+                        <div class="fw-bold text-muted small text-uppercase letter-spacing-1">Online Printing & Xerox Counter</div>
+                        <div class="small text-muted">{{ shop_settings.address_line }}, {{ shop_settings.city }}</div>
+                    </div>
+
+                    <div class="p-4 rounded-4 bg-light d-inline-block mx-auto border shadow-sm my-3">
+                        {% if shop_settings.qr_code_image %}
+                            <img src="{{ shop_settings.qr_code_image.url }}" alt="Shop QR Code" class="img-fluid" style="width: 240px; height: 240px;">
+                        {% else %}
+                            <div class="p-5 text-muted">Generating QR...</div>
+                        {% endif %}
+                        <div class="fw-bold text-primary mt-2 small">
+                            <i class="bi bi-camera me-1"></i> SCAN TO PRINT DOCUMENTS
+                        </div>
+                    </div>
+
+                    <!-- Steps for customer -->
+                    <div class="row g-2 justify-content-center text-center mt-2 small">
+                        <div class="col-4">
+                            <div class="p-2 rounded bg-light border">
+                                <i class="bi bi-phone fs-4 text-primary d-block"></i>
+                                <b>1. Scan QR</b>
+                                <div class="text-muted" style="font-size: 11px;">On your mobile</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded bg-light border">
+                                <i class="bi bi-file-earmark-arrow-up fs-4 text-primary d-block"></i>
+                                <b>2. Upload PDF</b>
+                                <div class="text-muted" style="font-size: 11px;">Select preferences</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded bg-light border">
+                                <i class="bi bi-check2-circle fs-4 text-success d-block"></i>
+                                <b>3. Collect</b>
+                                <div class="text-muted" style="font-size: 11px;">Pay & pick up</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top text-muted small">
+                        <div>Proprietor: <strong>{{ shop_settings.owner_name }}</strong> | Phone: <strong>{{ shop_settings.shop_phone }}</strong></div>
+                        <div class="mt-1 font-monospace" style="font-size: 11px;">Portal URL: {{ shop_settings.public_shop_url }}/portal/</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

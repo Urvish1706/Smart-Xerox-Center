@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Print Queue - {{ shop_settings.shop_name }}{% endblock %}
+
+{% block layout %}
+    {% include 'components/sidebar.html' %}
+
+    <div class="admin-content">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h3 class="fw-bold mb-0">Active Print Queue</h3>
+                <small class="text-muted">Monitor and manage automated & manual spooler printing jobs</small>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="window.location.reload();">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh Queue
+                </button>
+            </div>
+        </div>
+
+        <div class="card card-modern border-0 p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Job ID</th>
+                            <th>Priority</th>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Printer</th>
+                            <th>Specs</th>
+                            <th>Status</th>
+                            <th>Started</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in jobs %}
+                            <tr>
+                                <td><b>#{{ job.id }}</b></td>
+                                <td>
+                                    {% if job.priority == 1 %}
+                                        <span class="badge bg-danger rounded-pill">Urgent (1)</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary rounded-pill">Normal (10)</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'dashboard:order_detail' order_id=job.order.order_id %}" class="fw-bold text-decoration-none">
+                                        {{ job.order.order_id }}
+                                    </a>
+                                </td>
+                                <td>{{ job.order.customer.full_name|default:"Guest" }}</td>
+                                <td>
+                                    <span class="fw-semibold text-dark">{{ job.printer.name }}</span>
+                                    <div class="small text-muted">{{ job.printer.get_connection_type_display }}</div>
+                                </td>
+                                <td class="small">
+                                    {{ job.order.paper_size.name }} • {{ job.order.get_color_mode_display }} • {{ job.order.copies }} copies
+                                </td>
+                                <td>
+                                    {% if job.status == 'COMPLETED' %}
+                                        <span class="badge bg-success bg-opacity-10 text-success">Completed</span>
+                                    {% elif job.status == 'PRINTING' %}
+                                        <span class="badge bg-primary bg-opacity-10 text-primary">
+                                            <span class="spinner-grow spinner-grow-sm me-1"></span> Printing
+                                        </span>
+                                    {% elif job.status == 'FAILED' %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger" title="{{ job.error_message }}">Failed</span>
+                                    {% elif job.status == 'CANCELLED' %}
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary">Cancelled</span>
+                                    {% else %}
+                                        <span class="badge bg-warning bg-opacity-10 text-warning">Queued</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ job.created_at|date:"H:i:s" }}</td>
+                                <td class="text-end">
+                                    <form method="post" class="d-inline-flex gap-1">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="job_id" value="{{ job.id }}">
+
+                                        {% if job.status == 'FAILED' or job.status == 'CANCELLED' %}
+                                            <button type="submit" name="action" value="retry" class="btn btn-sm btn-outline-warning" title="Retry Print">
+                                                <i class="bi bi-arrow-repeat"></i> Retry
+                                            </button>
+                                        {% endif %}
+
+                                        {% if job.status == 'QUEUED' or job.status == 'PRINTING' %}
+                                            <button type="submit" name="action" value="mark_done" class="btn btn-sm btn-outline-success" title="Mark Done (Ready)">
+                                                <i class="bi bi-check2"></i> Mark Ready
+                                            </button>
+                                            <button type="submit" name="action" value="cancel" class="btn btn-sm btn-outline-danger" title="Cancel Job" onclick="return confirm('Cancel this print job?');">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center py-5 text-muted">
+                                    <i class="bi bi-printer fs-1 d-block mb-2 text-secondary"></i>
+                                    Print queue is empty. New paid orders will appear here automatically.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

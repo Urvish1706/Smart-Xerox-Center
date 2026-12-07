@@ -1,0 +1,96 @@
+<aside class="admin-sidebar d-flex flex-column p-3">
+    <!-- Brand / Header -->
+    <div class="d-flex align-items-center gap-2 px-2 py-3 mb-3 border-bottom border-secondary border-opacity-25">
+        <span class="p-2 rounded-3 bg-white text-dark d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px;">
+            <i class="bi bi-printer-fill fs-5" style="color: #4f46e5;"></i>
+        </span>
+        <div class="overflow-hidden">
+            <h6 class="text-white mb-0 fw-bold text-truncate">{{ shop_settings.shop_name|default:"Smart Xerox" }}</h6>
+            <small class="text-secondary" style="font-size: 11px;">Admin Console</small>
+        </div>
+    </div>
+
+    <!-- Navigation links -->
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+                <i class="bi bi-speedometer2 fs-5"></i>
+                <span>Overview</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'dashboard:orders' %}" class="nav-link {% if request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'order_detail' %}active{% endif %}">
+                <i class="bi bi-receipt-cutoff fs-5"></i>
+                <span>Orders</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'dashboard:print_queue' %}" class="nav-link {% if request.resolver_match.url_name == 'print_queue' %}active{% endif %}">
+                <i class="bi bi-printer fs-5"></i>
+                <span>Print Queue</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'dashboard:printers' %}" class="nav-link {% if request.resolver_match.url_name == 'printers' %}active{% endif %}">
+                <i class="bi bi-hdd-network fs-5"></i>
+                <span>Printers</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'dashboard:customers' %}" class="nav-link {% if request.resolver_match.url_name == 'customers' %}active{% endif %}">
+                <i class="bi bi-people fs-5"></i>
+                <span>Customers</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'dashboard:pricing' %}" class="nav-link {% if request.resolver_match.url_name == 'pricing' %}active{% endif %}">
+                <i class="bi bi-currency-rupee fs-5"></i>
+                <span>Pricing Rules</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'dashboard:reports' %}" class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+                <i class="bi bi-bar-chart-line fs-5"></i>
+                <span>Reports & Export</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'dashboard:shop_qr' %}" class="nav-link {% if request.resolver_match.url_name == 'shop_qr' %}active{% endif %}">
+                <i class="bi bi-qr-code-scan fs-5"></i>
+                <span>Shop QR Code</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'dashboard:settings' %}" class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+                <i class="bi bi-sliders fs-5"></i>
+                <span>Shop Settings</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Bottom user info -->
+    <div class="pt-3 border-top border-secondary border-opacity-25 mt-auto">
+        <!-- Dark / Light Theme Toggle -->
+        <button type="button" class="btn btn-outline-secondary text-white btn-sm rounded-3 w-100 mb-2 d-flex align-items-center justify-content-center gap-2 sxc-theme-toggle" id="themeToggleBtnSidebar">
+            <i class="bi bi-moon-stars-fill" id="themeIconSidebar"></i>
+            <span id="themeTextSidebar" class="small fw-semibold">Dark Mode</span>
+        </button>
+
+        <a href="{% url 'portal' %}" class="nav-link text-warning p-2 mb-2 d-flex align-items-center gap-2 rounded-3 bg-secondary bg-opacity-25">
+            <i class="bi bi-box-arrow-up-right"></i>
+            <span class="small fw-semibold">Open Customer Portal</span>
+        </a>
+        <div class="d-flex align-items-center justify-content-between px-2 text-white">
+            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                <i class="bi bi-person-circle fs-4 text-secondary"></i>
+                <div class="text-truncate" style="font-size: 13px;">
+                    <div class="fw-semibold text-truncate">{{ user.first_name|default:user.username }}</div>
+                    <small class="text-secondary">{{ user.profile.get_role_display|default:"Staff" }}</small>
+                </div>
+            </div>
+            <a href="{% url 'accounts:logout' %}" class="text-secondary text-hover-white" title="Sign Out">
+                <i class="bi bi-box-arrow-right fs-5"></i>
+            </a>
+        </div>
+    </div>
+</aside>

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - {{ shop_settings.shop_name|default:"Smart Xerox Center" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card card-modern border-0 shadow-sm p-4">
+            <h4 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-person-gear text-primary"></i> Profile Settings
+            </h4>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted">First Name</label>
+                        <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-muted">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ user.email }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Mobile Number</label>
+                    {{ form.phone }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Address</label>
+                    {{ form.address }}
+                </div>
+
+                <button type="submit" class="btn btn-brand">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

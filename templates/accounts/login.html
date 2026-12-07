@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - {{ shop_settings.shop_name|default:"Smart Xerox Center" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="card card-modern border-0 shadow-lg p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="p-3 rounded-circle bg-light d-inline-flex align-items-center justify-content-center shadow-sm mb-3" style="width: 64px; height: 64px;">
+                    <i class="bi bi-shield-lock-fill fs-2" style="color: #4f46e5;"></i>
+                </div>
+                <h3 class="fw-bold brand-gradient mb-1">Welcome Back</h3>
+                <p class="text-muted small">Sign in to your {{ shop_settings.shop_name|default:"Smart Xerox Center" }} account</p>
+            </div>
+
+            <form method="post" action="{% url 'accounts:login' %}">
+                {% csrf_token %}
+                {% if request.GET.next %}
+                    <input type="hidden" name="next" value="{{ request.GET.next }}">
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-muted">Username or Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                        <input type="text" name="username" id="id_username" class="form-control form-control-lg border-start-0" placeholder="e.g. admin or rahul" required autofocus>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small text-muted">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-key text-muted"></i></span>
+                        <input type="password" name="password" id="id_password" class="form-control form-control-lg border-start-0" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-brand w-100 py-3 mb-3 fw-bold">
+                    <i class="bi bi-box-arrow-in-right me-2"></i> Sign In to Portal
+                </button>
+            </form>
+
+            <!-- Quick Demo Credentials Box -->
+            <div class="p-3 rounded-3 bg-light border mt-2">
+                <div class="small fw-bold text-muted mb-2 text-uppercase d-flex align-items-center gap-1" style="font-size: 11px;">
+                    <i class="bi bi-lightning-charge-fill text-warning"></i> Demo Quick Login Presets:
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-dark rounded-pill flex-fill" onclick="fillDemo('admin', 'admin123')">
+                        👑 Admin
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill flex-fill" onclick="fillDemo('staff', 'staff123')">
+                        🖨️ Staff
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill flex-fill" onclick="fillDemo('customer', 'customer123')">
+                        👤 Customer
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <span class="text-muted small">Need an account?</span>
+                <a href="{% url 'accounts:register' %}" class="fw-semibold text-decoration-none ms-1">Create Account</a>
+                <div class="mt-2">
+                    <a href="{% url 'portal' %}" class="small text-muted text-decoration-none">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Public Print Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function fillDemo(username, password) {
+        document.getElementById('id_username').value = username;
+        document.getElementById('id_password').value = password;
+    }
+</script>
+{% endblock %}
